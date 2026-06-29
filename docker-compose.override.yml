@@ -1,0 +1,20 @@
+services:
+  backend:
+    build:
+      target: development
+    volumes:
+      - ./backend/app:/app/app
+      - ai-dig-db:/app/data/db
+      - ai-dig-faiss:/app/data/faiss
+    environment:
+      - APP_ENV=development
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      target: development
+    volumes:
+      - ./frontend/src:/app/src
+    ports:
+      - "5173:5173"
+    command: npm run dev -- --host 0.0.0.0

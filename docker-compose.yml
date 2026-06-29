@@ -1,0 +1,76 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-dig-ollama
+    volumes:
+      - ai-dig-ollama:/root/.ollama
+    networks:
+      - ai-dig-net
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: ai-dig-backend
+    environment:
+      - APP_ENV=production
+      - DATABASE_URL=sqlite+aiosqlite:////app/data/db/ai_dig.db
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - FAISS_INDEX_PATH=/app/data/faiss
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production-minimum-32-chars}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+    env_file:
+      - .env
+    volumes:
+      - ai-dig-db:/app/data/db
+      - ai-dig-faiss:/app/data/faiss
+      - ai-dig-logs:/app/logs
+    depends_on:
+      - ollama
+    networks:
+      - ai-dig-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+    container_name: ai-dig-frontend
+    networks:
+      - ai-dig-net
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: ai-dig-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/conf.d/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - ai-dig-net
+    restart: unless-stopped
+
+networks:
+  ai-dig-net:
+    driver: bridge
+
+volumes:
+  ai-dig-db:
+  ai-dig-faiss:
+  ai-dig-ollama:
+  ai-dig-logs:

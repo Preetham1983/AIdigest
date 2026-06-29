@@ -1,0 +1,57 @@
+.digest-viewer {
+  max-width: 900px;
+}
+
+.digest-header {
+  margin-bottom: 28px;
+}
+
+.digest-meta {
+  margin-top: 16px;
+}
+
+.digest-meta h1 {
+  margin-bottom: 8px;
+}
+
+.digest-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.digest-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.digest-section h2 {
+  color: var(--color-primary);
+  margin-bottom: 12px;
+  font-size: 1.125rem;
+}
+
+.section-summary {
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  font-size: 0.9375rem;
+}
+
+.digest-text-content {
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+  font-family: var(--font-mono);
+  background: var(--color-bg);
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+
+.loading {
+  color: var(--color-text-muted);
+  padding: 40px 0;
+  text-align: center;
+}
